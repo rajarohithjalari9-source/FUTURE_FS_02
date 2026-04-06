@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LeadOS — CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0d0a;
+  --bg2:#161310;
+  --surface:rgba(24,19,14,0.9);
+  --surface2:rgba(30,24,18,0.8);
+  --glass:rgba(255,220,150,0.03);
+  --glass2:rgba(255,220,150,0.05);
+  --border:rgba(200,160,80,0.12);
+  --border2:rgba(200,160,80,0.28);
+  --ink:#f0e8d8;
+  --ink2:#c8b898;
+  --muted:rgba(180,155,110,0.6);
+  --muted2:rgba(180,155,110,0.35);
+  --gold:#d4a853;
+  --gold2:#a87c35;
+  --gold-light:#f0c878;
+  --rose:#c85a5a;
+  --emerald:#3d9970;
+  --sky:#5b9bd4;
+  --amber:#d4823a;
+  --new:#5b9bd4;
+  --contacted:#d4823a;
+  --converted:#3d9970;
+  --lost:#c85a5a;
+  --font:'DM Sans',sans-serif;
+  --mono:'DM Mono',monospace;
+  --display:'Playfair Display',serif;
+  --radius:8px;
+  --radius2:14px;
+  --glow-gold:0 0 24px rgba(212,168,83,0.2),0 0 60px rgba(212,168,83,0.08);
+  --shadow:0 8px 32px rgba(0,0,0,0.5);
+  --shadow-lg:0 24px 64px rgba(0,0,0,0.7);
+}
+
+html{font-size:15px;scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:var(--font);min-height:100vh;
+  line-height:1.6;overflow-x:hidden;
+}
+
+/* ── TEXTURE OVERLAY ── */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:0.4;
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 40% at 15% 10%,rgba(212,168,83,0.05) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 50% at 85% 90%,rgba(168,83,83,0.04) 0%,transparent 60%);
+}
+
+/* ── LOGIN ── */
+#login-screen{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;position:fixed;inset:0;z-index:1000;
+  background:var(--bg);
+  transition:opacity 0.6s,transform 0.6s;
+}
+#login-screen.hidden{opacity:0;pointer-events:none;transform:scale(1.04)}
+
+.login-box{
+  position:relative;z-index:1;
+  background:rgba(20,16,11,0.92);
+  border:1px solid var(--border2);
+  border-radius:20px;
+  padding:3.2rem 3rem;
+  width:min(460px,92vw);
+  box-shadow:var(--glow-gold),var(--shadow-lg);
+  backdrop-filter:blur(24px);
+  animation:loginReveal 0.9s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+@keyframes loginReveal{
+  0%{opacity:0;transform:translateY(24px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+.login-box::before{
+  content:'';position:absolute;inset:0;border-radius:20px;
+  background:linear-gradient(145deg,rgba(212,168,83,0.06) 0%,transparent 50%);
+  pointer-events:none;
+}
+.login-logo{
+  font-family:var(--display);font-size:2.4rem;font-weight:800;
+  color:var(--gold-light);letter-spacing:0.04em;margin-bottom:0.15rem;
+  text-shadow:0 0 30px rgba(212,168,83,0.3);
+}
+.login-logo .version{
+  font-family:var(--mono);font-size:0.58rem;color:var(--muted);
+  letter-spacing:0.25em;font-weight:300;display:block;margin-top:0.2rem;text-transform:uppercase;
+}
+.login-sub{
+  color:var(--muted);font-size:0.75rem;margin-bottom:2.4rem;
+  font-family:var(--mono);letter-spacing:0.04em;
+  padding-bottom:2rem;border-bottom:1px solid var(--border);
+}
+.login-label{
+  font-size:0.62rem;font-weight:600;letter-spacing:0.18em;
+  text-transform:uppercase;color:var(--gold);
+  display:block;margin-bottom:0.45rem;font-family:var(--mono);
+}
+.login-input{
+  width:100%;padding:0.88rem 1.1rem;
+  background:rgba(212,168,83,0.04);
+  border:1px solid var(--border);
+  border-radius:var(--radius);font-family:var(--mono);font-size:0.88rem;
+  color:var(--ink);outline:none;transition:all 0.3s;margin-bottom:1.2rem;
+}
+.login-input:focus{
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(212,168,83,0.1);
+  background:rgba(212,168,83,0.07);
+}
+.login-input::placeholder{color:var(--muted2)}
+.login-btn{
+  width:100%;padding:0.95rem;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:var(--bg);border:none;border-radius:var(--radius);
+  font-family:var(--display);font-weight:700;font-size:1rem;
+  letter-spacing:0.06em;cursor:pointer;
+  transition:all 0.3s;position:relative;overflow:hidden;margin-top:0.4rem;
+}
+.login-btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent,rgba(255,255,255,0.12),transparent);
+  transform:translateX(-100%);transition:transform 0.5s;
+}
+.login-btn:hover{transform:translateY(-2px);box-shadow:var(--glow-gold)}
+.login-btn:hover::after{transform:translateX(100%)}
+.login-error{
+  color:var(--rose);font-size:0.74rem;margin-top:0.9rem;display:none;
+  font-family:var(--mono);letter-spacing:0.04em;
+}
+.login-hint{font-size:0.65rem;color:var(--muted2);margin-top:1.6rem;text-align:center;font-family:var(--mono)}
+
+/* ── APP SHELL ── */
+#app{display:none;min-height:100vh;position:relative;z-index:1}
+#app.visible{display:flex;flex-direction:column}
+
+/* ── TOPBAR ── */
+.topbar{
+  background:rgba(12,10,7,0.9);
+  border-bottom:1px solid var(--border);
+  padding:0 2.2rem;height:62px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+  backdrop-filter:blur(24px);
+}
+.tb-logo{
+  font-family:var(--display);font-size:1.35rem;font-weight:800;
+  color:var(--gold-light);letter-spacing:0.04em;
+}
+.tb-logo span{
+  color:var(--muted);font-weight:400;font-size:0.72rem;
+  letter-spacing:0.12em;margin-left:0.6rem;
+  font-family:var(--mono);text-transform:uppercase;
+}
+.tb-right{display:flex;align-items:center;gap:1.1rem}
+.tb-time{
+  font-family:var(--mono);font-size:0.7rem;color:var(--gold);
+  background:rgba(212,168,83,0.07);border:1px solid rgba(212,168,83,0.18);
+  padding:0.28rem 0.75rem;border-radius:5px;letter-spacing:0.08em;
+}
+.tb-user{display:flex;align-items:center;gap:0.55rem;font-size:0.8rem;font-weight:500}
+.tb-avatar{
+  width:32px;height:32px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:var(--bg);font-size:0.65rem;font-weight:700;font-family:var(--mono);
+}
+.tb-logout{
+  font-size:0.68rem;color:var(--muted);cursor:pointer;
+  padding:0.28rem 0.75rem;border:1px solid var(--border);
+  border-radius:5px;transition:all 0.2s;font-family:var(--mono);letter-spacing:0.06em;
+}
+.tb-logout:hover{border-color:var(--rose);color:var(--rose)}
+
+/* ── LAYOUT ── */
+.main-layout{display:flex;flex:1}
+.sidebar{
+  width:220px;flex-shrink:0;
+  background:rgba(10,8,5,0.7);
+  border-right:1px solid var(--border);
+  padding:1.6rem 0;backdrop-filter:blur(20px);
+}
+.sidebar-section{padding:0 0.9rem;margin-bottom:2.2rem}
+.sidebar-label{
+  font-size:0.55rem;font-weight:600;letter-spacing:0.3em;
+  text-transform:uppercase;color:var(--gold);
+  padding:0 0.7rem;margin-bottom:0.65rem;display:block;
+  font-family:var(--mono);
+}
+.nav-item{
+  display:flex;align-items:center;gap:0.65rem;
+  padding:0.6rem 0.7rem;border-radius:var(--radius);
+  font-size:0.8rem;font-weight:400;color:var(--muted);
+  cursor:pointer;transition:all 0.2s;margin-bottom:2px;
+  border:1px solid transparent;background:none;width:100%;text-align:left;
+  font-family:var(--font);letter-spacing:0.01em;
+}
+.nav-item:hover{background:rgba(212,168,83,0.05);color:var(--ink2)}
+.nav-item.active{
+  background:rgba(212,168,83,0.08);
+  border-color:rgba(212,168,83,0.2);
+  color:var(--gold-light);font-weight:500;
+}
+.nav-icon{font-size:0.85rem;width:18px;text-align:center;flex-shrink:0;opacity:0.7}
+.nav-badge{
+  margin-left:auto;
+  background:rgba(212,168,83,0.12);
+  color:var(--gold);
+  font-size:0.58rem;font-weight:600;border-radius:99px;
+  padding:0.08rem 0.42rem;border:1px solid rgba(212,168,83,0.25);
+  font-family:var(--mono);
+}
+.nav-badge.nb-amber{background:rgba(212,130,58,0.12);color:var(--amber);border-color:rgba(212,130,58,0.28)}
+.nav-badge.nb-green{background:rgba(61,153,112,0.1);color:var(--emerald);border-color:rgba(61,153,112,0.28)}
+.nav-badge.nb-red{background:rgba(200,90,90,0.1);color:var(--rose);border-color:rgba(200,90,90,0.28)}
+
+/* Sidebar divider */
+.sidebar-divider{height:1px;background:var(--border);margin:0 1.2rem 1.4rem;opacity:0.6}
+
+/* ── CONTENT ── */
+.content{flex:1;padding:2.2rem;overflow-y:auto;max-height:calc(100vh - 62px)}
+
+/* ── STATS CARDS ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;margin-bottom:2.2rem}
+.stat-card{
+  position:relative;overflow:hidden;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius2);
+  padding:1.5rem 1.6rem 1.4rem;
+  transition:transform 0.3s,box-shadow 0.3s,border-color 0.3s;
+  backdrop-filter:blur(16px);cursor:default;
+}
+.stat-card::after{
+  content:'';position:absolute;inset:0;border-radius:var(--radius2);
+  background:linear-gradient(135deg,var(--glass2) 0%,transparent 70%);pointer-events:none;
+}
+.stat-accent{
+  position:absolute;top:0;left:1.6rem;right:1.6rem;height:1px;
+}
+.stat-card.blue .stat-accent{background:linear-gradient(90deg,transparent,var(--sky),transparent)}
+.stat-card.amber .stat-accent{background:linear-gradient(90deg,transparent,var(--amber),transparent)}
+.stat-card.green .stat-accent{background:linear-gradient(90deg,transparent,var(--emerald),transparent)}
+.stat-card.gold .stat-accent{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+
+.stat-card:hover{transform:translateY(-3px)}
+.stat-card.blue:hover{box-shadow:0 8px 32px rgba(91,155,212,0.15),var(--shadow);border-color:rgba(91,155,212,0.25)}
+.stat-card.amber:hover{box-shadow:0 8px 32px rgba(212,130,58,0.15),var(--shadow);border-color:rgba(212,130,58,0.25)}
+.stat-card.green:hover{box-shadow:0 8px 32px rgba(61,153,112,0.15),var(--shadow);border-color:rgba(61,153,112,0.25)}
+.stat-card.gold:hover{box-shadow:0 8px 32px rgba(212,168,83,0.15),var(--shadow);border-color:rgba(212,168,83,0.25)}
+
+.stat-num{
+  font-family:var(--display);font-size:2.6rem;font-weight:700;
+  letter-spacing:-0.02em;line-height:1;margin-bottom:0.5rem;margin-top:0.5rem;
+}
+.stat-card.blue .stat-num{color:var(--sky)}
+.stat-card.amber .stat-num{color:var(--amber)}
+.stat-card.green .stat-num{color:var(--emerald)}
+.stat-card.gold .stat-num{color:var(--gold-light)}
+.stat-lbl{font-size:0.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.18em;font-weight:500;font-family:var(--mono)}
+.stat-icon{
+  position:absolute;right:1.4rem;bottom:1.2rem;
+  font-size:1.6rem;opacity:0.07;font-family:var(--display);font-weight:900;
+  color:var(--ink);letter-spacing:-0.05em;
+}
+
+/* ── TOOLBAR ── */
+.toolbar{display:flex;align-items:center;gap:0.9rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:220px}
+.search-icon{position:absolute;left:1rem;top:50%;transform:translateY(-50%);font-size:0.82rem;color:var(--muted);opacity:0.7}
+.search-input{
+  width:100%;padding:0.68rem 1rem 0.68rem 2.6rem;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);font-family:var(--mono);font-size:0.8rem;
+  color:var(--ink);outline:none;transition:all 0.3s;
+  backdrop-filter:blur(10px);
+}
+.search-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,168,83,0.08)}
+.search-input::placeholder{color:var(--muted2)}
+.filter-select{
+  padding:0.68rem 1rem;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);
+  font-family:var(--mono);font-size:0.76rem;color:var(--ink2);
+  outline:none;cursor:pointer;backdrop-filter:blur(10px);transition:border-color 0.2s;
+}
+.filter-select:focus{border-color:var(--gold)}
+option{background:#161310;color:var(--ink)}
+
+.btn{
+  padding:0.68rem 1.4rem;border-radius:var(--radius);
+  font-family:var(--display);font-weight:600;font-size:0.82rem;
+  letter-spacing:0.05em;border:none;cursor:pointer;
+  transition:all 0.3s;display:inline-flex;align-items:center;gap:0.5rem;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:var(--bg);position:relative;overflow:hidden;
+}
+.btn-primary::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent,rgba(255,255,255,0.12),transparent);
+  transform:translateX(-100%);transition:transform 0.4s;
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:var(--glow-gold)}
+.btn-primary:hover::after{transform:translateX(100%)}
+.btn-ghost{
+  background:transparent;color:var(--muted);
+  border:1px solid var(--border);
+}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn-sm{padding:0.4rem 0.85rem;font-size:0.72rem}
+
+/* ── TABLE ── */
+.table-wrap{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius2);overflow:hidden;backdrop-filter:blur(16px);
+}
+.leads-table{width:100%;border-collapse:collapse}
+.leads-table th{
+  background:rgba(212,168,83,0.04);
+  border-bottom:1px solid var(--border);
+  padding:0.8rem 1.2rem;text-align:left;
+  font-size:0.58rem;font-weight:600;letter-spacing:0.22em;
+  text-transform:uppercase;color:var(--gold);
+  font-family:var(--mono);white-space:nowrap;
+}
+.leads-table td{
+  padding:1rem 1.2rem;border-bottom:1px solid rgba(200,160,80,0.05);
+  font-size:0.83rem;vertical-align:middle;transition:background 0.2s;
+}
+.leads-table tr:last-child td{border-bottom:none}
+.leads-table tr:hover td{background:rgba(212,168,83,0.025)}
+.lead-name{font-weight:600;color:var(--ink);letter-spacing:0.01em;font-family:var(--display);font-size:0.9rem}
+.lead-email{font-size:0.7rem;color:var(--muted);font-family:var(--mono)}
+
+/* ── STATUS BADGES ── */
+.status-badge{
+  display:inline-flex;align-items:center;gap:0.32rem;
+  padding:0.22rem 0.65rem;border-radius:4px;
+  font-size:0.6rem;font-weight:500;letter-spacing:0.12em;
+  text-transform:uppercase;border:1px solid;font-family:var(--mono);
+}
+.badge-new{background:rgba(91,155,212,0.08);color:#7eb3d8;border-color:rgba(91,155,212,0.22)}
+.badge-contacted{background:rgba(212,130,58,0.08);color:var(--amber);border-color:rgba(212,130,58,0.22)}
+.badge-converted{background:rgba(61,153,112,0.08);color:#5ab890;border-color:rgba(61,153,112,0.22)}
+.badge-lost{background:rgba(200,90,90,0.08);color:#d47878;border-color:rgba(200,90,90,0.22)}
+.status-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+
+.source-tag{
+  font-size:0.63rem;background:rgba(212,168,83,0.07);border:1px solid rgba(212,168,83,0.18);
+  color:rgba(212,168,83,0.8);padding:0.16rem 0.5rem;border-radius:4px;font-family:var(--mono);
+  letter-spacing:0.05em;
+}
+
+/* ── ACTION BUTTONS ── */
+.actions-cell{display:flex;align-items:center;gap:0.4rem}
+.icon-btn{
+  width:30px;height:30px;border-radius:6px;
+  border:1px solid var(--border);
+  background:transparent;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;color:var(--muted);
+  font-size:13px;
+}
+.icon-btn:hover{
+  background:rgba(212,168,83,0.08);
+  color:var(--gold);border-color:rgba(212,168,83,0.3);
+}
+.icon-btn.del:hover{
+  background:rgba(200,90,90,0.08);color:var(--rose);
+  border-color:rgba(200,90,90,0.28);
+}
+/* SVG icon styles */
+.icon-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--muted)}
+.empty-state-icon{font-family:var(--display);font-size:3rem;margin-bottom:1rem;opacity:0.15;font-weight:900}
+.empty-state h3{font-size:0.9rem;color:var(--ink2);font-weight:500;margin-bottom:0.4rem;font-family:var(--mono);letter-spacing:0.08em}
+.empty-state p{font-size:0.72rem;font-family:var(--mono);color:var(--muted2)}
+
+/* ── MODAL ── */
+.modal-bg{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.75);
+  display:flex;align-items:center;justify-content:center;
+  z-index:200;opacity:0;pointer-events:none;
+  transition:opacity 0.3s;backdrop-filter:blur(10px);
+}
+.modal-bg.open{opacity:1;pointer-events:all}
+.modal{
+  background:rgba(16,13,9,0.97);
+  border:1px solid var(--border2);
+  border-radius:18px;
+  width:min(600px,95vw);max-height:90vh;overflow-y:auto;
+  box-shadow:var(--glow-gold),var(--shadow-lg);
+  transform:scale(0.93) translateY(16px);
+  transition:transform 0.35s cubic-bezier(0.16,1,0.3,1);
+}
+.modal-bg.open .modal{transform:scale(1) translateY(0)}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.5rem 2rem;border-bottom:1px solid var(--border);
+}
+.modal-title{
+  font-family:var(--display);font-size:1.15rem;font-weight:700;
+  letter-spacing:0.02em;color:var(--gold-light);
+}
+.modal-close{
+  width:32px;height:32px;border-radius:6px;
+  border:1px solid var(--border);background:none;cursor:pointer;
+  color:var(--muted);display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;font-size:0.85rem;
+}
+.modal-close:hover{background:rgba(200,90,90,0.08);color:var(--rose);border-color:rgba(200,90,90,0.28)}
+.modal-body{padding:1.6rem 2rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+.form-group{display:flex;flex-direction:column;gap:0.38rem}
+.form-group.full{grid-column:span 2}
+.label{
+  font-size:0.58rem;font-weight:600;letter-spacing:0.22em;
+  text-transform:uppercase;color:var(--gold);font-family:var(--mono);
+}
+.input,.select,.textarea{
+  padding:0.72rem 1rem;background:rgba(212,168,83,0.03);
+  border:1px solid var(--border);border-radius:var(--radius);
+  font-family:var(--mono);font-size:0.82rem;color:var(--ink);
+  outline:none;transition:all 0.2s;
+}
+.input:focus,.select:focus,.textarea:focus{
+  border-color:var(--gold);background:rgba(212,168,83,0.06);
+  box-shadow:0 0 0 3px rgba(212,168,83,0.08);
+}
+.input::placeholder,.textarea::placeholder{color:var(--muted2)}
+.textarea{min-height:88px;resize:vertical}
+.modal-footer{
+  padding:1rem 2rem 1.5rem;
+  display:flex;align-items:center;justify-content:flex-end;gap:0.7rem;
+  border-top:1px solid var(--border);
+}
+
+/* ── NOTES PANEL ── */
+.notes-panel{
+  background:rgba(212,168,83,0.025);border-radius:var(--radius);
+  border:1px solid var(--border);padding:1.2rem;margin-top:1.2rem;
+}
+.notes-panel h4{
+  font-size:0.58rem;font-weight:600;letter-spacing:0.22em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:1rem;
+  font-family:var(--mono);
+}
+.note-item{
+  background:var(--glass2);border:1px solid var(--border);
+  border-radius:6px;padding:0.7rem 0.9rem;margin-bottom:0.55rem;
+}
+.note-text{font-size:0.78rem;color:var(--ink2);line-height:1.6;font-family:var(--mono)}
+.note-meta{font-size:0.6rem;color:var(--muted2);margin-top:0.25rem;font-family:var(--mono)}
+.note-add-row{display:flex;gap:0.5rem;margin-top:0.8rem}
+.note-add-row .input{flex:1;font-size:0.78rem}
+.no-notes{font-size:0.72rem;color:var(--muted2);text-align:center;padding:0.9rem;font-family:var(--mono)}
+
+/* ── QUICK STATUS SELECT ── */
+.status-select{
+  padding:0.22rem 0.6rem;border-radius:4px;font-family:var(--mono);
+  font-size:0.62rem;font-weight:500;border:1px solid;
+  outline:none;cursor:pointer;appearance:none;background:transparent;
+  letter-spacing:0.06em;
+}
+.status-new{color:#7eb3d8;border-color:rgba(91,155,212,0.3);background:rgba(91,155,212,0.07)}
+.status-contacted{color:var(--amber);border-color:rgba(212,130,58,0.3);background:rgba(212,130,58,0.07)}
+.status-converted{color:#5ab890;border-color:rgba(61,153,112,0.3);background:rgba(61,153,112,0.06)}
+.status-lost{color:#d47878;border-color:rgba(200,90,90,0.3);background:rgba(200,90,90,0.07)}
+
+/* ── VIEWS ── */
+.view{display:none;animation:viewIn 0.3s ease forwards}
+.view.active{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.page-header{margin-bottom:2rem;padding-bottom:1.4rem;border-bottom:1px solid var(--border)}
+.page-title{
+  font-family:var(--display);font-size:1.9rem;font-weight:800;
+  letter-spacing:0.01em;line-height:1;color:var(--ink);
+}
+.page-sub{font-size:0.7rem;color:var(--muted);margin-top:0.4rem;font-family:var(--mono);letter-spacing:0.06em}
+
+/* ── PIPELINE ── */
+.pipeline-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;align-items:start}
+.pipeline-col{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:1.1rem;backdrop-filter:blur(16px);
+}
+.pipeline-col-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border);
+}
+.pipeline-col-title{font-size:0.6rem;font-weight:600;letter-spacing:0.22em;text-transform:uppercase;font-family:var(--mono)}
+.pipeline-count{
+  font-size:0.6rem;font-weight:600;
+  background:var(--glass2);border:1px solid var(--border);
+  border-radius:99px;padding:0.08rem 0.45rem;color:var(--muted);
+  font-family:var(--mono);
+}
+.pipeline-card{
+  background:rgba(255,220,150,0.02);border:1px solid var(--border);
+  border-radius:var(--radius);padding:0.88rem;margin-bottom:0.55rem;
+  transition:all 0.2s;cursor:pointer;
+}
+.pipeline-card:hover{
+  background:rgba(212,168,83,0.04);border-color:rgba(212,168,83,0.22);
+  transform:translateY(-2px);
+}
+.pipeline-card-name{font-weight:600;font-size:0.83rem;margin-bottom:0.15rem;color:var(--ink);font-family:var(--display)}
+.pipeline-card-email{font-size:0.67rem;color:var(--muted);font-family:var(--mono)}
+.pipeline-card-source{
+  font-size:0.6rem;color:rgba(212,168,83,0.75);margin-top:0.5rem;
+  background:rgba(212,168,83,0.07);border:1px solid rgba(212,168,83,0.15);
+  display:inline-block;padding:0.1rem 0.45rem;border-radius:3px;
+  font-family:var(--mono);letter-spacing:0.05em;
+}
+
+/* ── SECTION HEADER ── */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.section-title{
+  font-family:var(--display);font-size:1rem;font-weight:600;
+  color:var(--ink2);letter-spacing:0.02em;
+  display:flex;align-items:center;gap:0.6rem;
+}
+.section-title::before{
+  content:'';display:block;width:3px;height:16px;
+  background:var(--gold);border-radius:2px;
+}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;
+  background:rgba(16,13,9,0.97);border:1px solid var(--border);
+  color:var(--ink);padding:0.82rem 1.2rem;border-radius:var(--radius);
+  font-size:0.76rem;font-weight:400;font-family:var(--mono);
+  transform:translateY(20px);opacity:0;letter-spacing:0.04em;
+  transition:all 0.35s cubic-bezier(0.16,1,0.3,1);pointer-events:none;
+  display:flex;align-items:center;gap:0.6rem;backdrop-filter:blur(16px);
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:rgba(61,153,112,0.35)}
+.toast.success::before{content:'';display:block;width:5px;height:5px;border-radius:50%;background:var(--emerald);flex-shrink:0}
+.toast.error{border-color:rgba(200,90,90,0.35)}
+.toast.error::before{content:'';display:block;width:5px;height:5px;border-radius:50%;background:var(--rose);flex-shrink:0}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(212,168,83,0.15);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:rgba(212,168,83,0.3)}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .sidebar{display:none}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .pipeline-cols{grid-template-columns:repeat(2,1fr)}
+  .form-grid{grid-template-columns:1fr}
+  .form-group.full{grid-column:span 1}
+}
+@media(max-width:600px){
+  .stats-row{grid-template-columns:1fr}
+  .pipeline-cols{grid-template-columns:1fr}
+  .topbar{padding:0 1rem}
+  .content{padding:1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      LeadOS
+      <span class="version">Intelligence CRM · v2.0</span>
+    </div>
+    <div class="login-sub">Restricted access — authorized personnel only</div>
+    <label class="login-label" for="l-user">Username</label>
+    <input class="login-input" id="l-user" type="text" placeholder="admin" autocomplete="username" />
+    <label class="login-label" for="l-pass">Password</label>
+    <input class="login-input" id="l-pass" type="password" placeholder="••••••••" autocomplete="current-password" />
+    <button class="login-btn" onclick="doLogin()">Sign In →</button>
+    <div class="login-error" id="login-error">⚠ Invalid credentials. Please try again.</div>
+    <div class="login-hint">default: admin / admin123</div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tb-logo">LeadOS <span>Intelligence CRM</span></div>
+    <div class="tb-right">
+      <div class="tb-time" id="clock">--:--</div>
+      <div class="tb-user">
+        <div class="tb-avatar">AD</div>
+        <span style="font-family:var(--mono);font-size:0.73rem;color:var(--ink2)">Admin</span>
+      </div>
+      <div class="tb-logout" onclick="doLogout()">Sign Out</div>
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <span class="sidebar-label">Navigation</span>
+        <button class="nav-item active" onclick="showView('dashboard')">
+          <span class="nav-icon">◈</span> Dashboard
+        </button>
+        <button class="nav-item" onclick="showView('leads')">
+          <span class="nav-icon">◉</span> All Leads
+          <span class="nav-badge" id="sb-total">0</span>
+        </button>
+        <button class="nav-item" onclick="showView('pipeline')">
+          <span class="nav-icon">⟁</span> Pipeline
+        </button>
+      </div>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section">
+        <span class="sidebar-label">Filter by Status</span>
+        <button class="nav-item" onclick="filterSidebar('new')">
+          <span class="nav-icon" style="color:var(--sky)">●</span> New
+          <span class="nav-badge" id="sb-new">0</span>
+        </button>
+        <button class="nav-item" onclick="filterSidebar('contacted')">
+          <span class="nav-icon" style="color:var(--amber)">●</span> Contacted
+          <span class="nav-badge nb-amber" id="sb-contacted">0</span>
+        </button>
+        <button class="nav-item" onclick="filterSidebar('converted')">
+          <span class="nav-icon" style="color:var(--emerald)">●</span> Converted
+          <span class="nav-badge nb-green" id="sb-converted">0</span>
+        </button>
+        <button class="nav-item" onclick="filterSidebar('lost')">
+          <span class="nav-icon" style="color:var(--rose)">●</span> Lost
+          <span class="nav-badge nb-red" id="sb-lost">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="view active" id="view-dashboard">
+        <div class="page-header">
+          <div class="page-title">Dashboard</div>
+          <div class="page-sub">Real-time pipeline intelligence</div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card blue">
+            <div class="stat-accent"></div>
+            <div class="stat-icon">New</div>
+            <div class="stat-num" id="s-new">0</div>
+            <div class="stat-lbl">New Leads</div>
+          </div>
+          <div class="stat-card amber">
+            <div class="stat-accent"></div>
+            <div class="stat-icon">Cont</div>
+            <div class="stat-num" id="s-contacted">0</div>
+            <div class="stat-lbl">Contacted</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-accent"></div>
+            <div class="stat-icon">Win</div>
+            <div class="stat-num" id="s-converted">0</div>
+            <div class="stat-lbl">Converted</div>
+          </div>
+          <div class="stat-card gold">
+            <div class="stat-accent"></div>
+            <div class="stat-icon">All</div>
+            <div class="stat-num" id="s-total">0</div>
+            <div class="stat-lbl">Total Records</div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div class="section-title">Recent Leads</div>
+          <button class="btn btn-primary btn-sm" onclick="openAddModal()">
+            <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Lead
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table class="leads-table">
+            <thead>
+              <tr>
+                <th>Contact</th>
+                <th>Source</th>
+                <th>Status</th>
+                <th>Added</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dash-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── LEADS VIEW ── -->
+      <div class="view" id="view-leads">
+        <div class="page-header">
+          <div class="page-title">All Leads</div>
+          <div class="page-sub">Complete lead database — manage and track</div>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input class="search-input" id="search-input" placeholder="Search name, email, company…" oninput="renderLeads()" />
+          </div>
+          <select class="filter-select" id="filter-status" onchange="renderLeads()">
+            <option value="">All Status</option>
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="converted">Converted</option>
+            <option value="lost">Lost</option>
+          </select>
+          <select class="filter-select" id="filter-source" onchange="renderLeads()">
+            <option value="">All Sources</option>
+            <option value="Website">Website</option>
+            <option value="Referral">Referral</option>
+            <option value="Social Media">Social Media</option>
+            <option value="Cold Outreach">Cold Outreach</option>
+            <option value="Event">Event</option>
+            <option value="Other">Other</option>
+          </select>
+          <button class="btn btn-primary" onclick="openAddModal()">
+            <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New Lead
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table class="leads-table">
+            <thead>
+              <tr>
+                <th>Contact</th>
+                <th>Phone</th>
+                <th>Source</th>
+                <th>Status</th>
+                <th>Notes</th>
+                <th>Added</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="leads-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── PIPELINE ── -->
+      <div class="view" id="view-pipeline">
+        <div class="page-header">
+          <div class="page-title">Pipeline</div>
+          <div class="page-sub">Visual stage overview</div>
+        </div>
+        <div class="pipeline-cols">
+          <div class="pipeline-col" style="border-top:2px solid var(--sky)">
+            <div class="pipeline-col-header">
+              <span class="pipeline-col-title" style="color:#7eb3d8">● New</span>
+              <span class="pipeline-count" id="pc-new">0</span>
+            </div>
+            <div id="pipe-new"></div>
+          </div>
+          <div class="pipeline-col" style="border-top:2px solid var(--amber)">
+            <div class="pipeline-col-header">
+              <span class="pipeline-col-title" style="color:var(--amber)">● Contacted</span>
+              <span class="pipeline-count" id="pc-contacted">0</span>
+            </div>
+            <div id="pipe-contacted"></div>
+          </div>
+          <div class="pipeline-col" style="border-top:2px solid var(--emerald)">
+            <div class="pipeline-col-header">
+              <span class="pipeline-col-title" style="color:#5ab890">● Converted</span>
+              <span class="pipeline-count" id="pc-converted">0</span>
+            </div>
+            <div id="pipe-converted"></div>
+          </div>
+          <div class="pipeline-col" style="border-top:2px solid var(--rose)">
+            <div class="pipeline-col-header">
+              <span class="pipeline-col-title" style="color:#d47878">● Lost</span>
+              <span class="pipeline-count" id="pc-lost">0</span>
+            </div>
+            <div id="pipe-lost"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL ══ -->
+<div class="modal-bg" id="lead-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Add New Lead</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="label">Full Name *</label>
+          <input class="input" id="f-name" placeholder="Jane Smith" />
+        </div>
+        <div class="form-group">
+          <label class="label">Email Address *</label>
+          <input class="input" id="f-email" type="email" placeholder="jane@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="label">Phone Number</label>
+          <input class="input" id="f-phone" placeholder="+1 555 000 0000" />
+        </div>
+        <div class="form-group">
+          <label class="label">Lead Source</label>
+          <select class="select" id="f-source">
+            <option value="Website">Website</option>
+            <option value="Referral">Referral</option>
+            <option value="Social Media">Social Media</option>
+            <option value="Cold Outreach">Cold Outreach</option>
+            <option value="Event">Event</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="label">Status</label>
+          <select class="select" id="f-status">
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="converted">Converted</option>
+            <option value="lost">Lost</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="label">Company</label>
+          <input class="input" id="f-company" placeholder="Acme Inc." />
+        </div>
+        <div class="form-group full">
+          <label class="label">Initial Note</label>
+          <textarea class="textarea" id="f-note" placeholder="Any initial context or follow-up details…"></textarea>
+        </div>
+      </div>
+      <div id="notes-section" style="display:none">
+        <div class="notes-panel">
+          <h4>Follow-up Notes</h4>
+          <div id="notes-list"></div>
+          <div class="note-add-row">
+            <input class="input" id="new-note-text" placeholder="Write a new note…" onkeydown="if(event.key==='Enter')addNote()" />
+            <button class="btn btn-primary btn-sm" onclick="addNote()">Add Note</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="modal-save-btn" onclick="saveLead()">Save Lead</button>
+    </div>
+  </div>
+</div>
+
+<!-- SVG icon defs (hidden) -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ic-edit" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+  </symbol>
+  <symbol id="ic-trash" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="3 6 5 6 21 6"/>
+    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+    <path d="M10 11v6M14 11v6"/>
+    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+  </symbol>
+</svg>
+
+<script>
+let leads = JSON.parse(localStorage.getItem('crm_leads_v3') || '[]');
+let editingId = null;
+let currentView = 'dashboard';
+
+function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
+function fmt(d){ return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function saveLeads(){ localStorage.setItem('crm_leads_v3', JSON.stringify(leads)); }
+
+function svgIcon(id){
+  return `<svg><use href="#${id}"/></svg>`;
+}
+
+// SEED DATA
+if(!leads.length){
+  leads=[
+    {id:uid(),name:'Sarah Johnson',email:'sarah@designco.com',phone:'+1 555 111 2222',source:'Website',status:'new',company:'Design Co',notes:[{text:'Came via contact form. Interested in branding.',date:fmt(new Date())}],added:fmt(new Date(Date.now()-86400000*5))},
+    {id:uid(),name:'Marcus Lee',email:'marcus@techventures.io',phone:'+1 555 333 4444',source:'Referral',status:'contacted',company:'Tech Ventures',notes:[{text:'Referred by Tom. Call scheduled for next week.',date:fmt(new Date())}],added:fmt(new Date(Date.now()-86400000*3))},
+    {id:uid(),name:'Priya Sharma',email:'priya@bloom.in',phone:'+91 98765 43210',source:'Social Media',status:'converted',company:'Bloom Ltd',notes:[{text:'Won the contract! Onboarding next Monday.',date:fmt(new Date())}],added:fmt(new Date(Date.now()-86400000*10))},
+    {id:uid(),name:'Tom Bradley',email:'tom@agencyb.co',phone:'+44 7911 123456',source:'Cold Outreach',status:'lost',company:'Agency B',notes:[{text:'Went with a competitor. Follow up Q2.',date:fmt(new Date())}],added:fmt(new Date(Date.now()-86400000*7))},
+    {id:uid(),name:'Elena Rossi',email:'elena@studioe.it',phone:'+39 02 1234567',source:'Event',status:'new',company:'Studio E',notes:[],added:fmt(new Date())},
+  ];
+  saveLeads();
+}
+
+// AUTH
+function doLogin(){
+  const u=document.getElementById('l-user').value.trim();
+  const p=document.getElementById('l-pass').value;
+  if(u==='admin'&&p==='admin123'){
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app').classList.add('visible');
+    refresh(); startClock();
+    setTimeout(()=>document.getElementById('login-screen').style.display='none',600);
+  } else {
+    document.getElementById('login-error').style.display='block';
+    document.getElementById('l-pass').value='';
+  }
+}
+document.getElementById('l-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+document.getElementById('l-user').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
+function doLogout(){
+  document.getElementById('login-screen').style.display='flex';
+  setTimeout(()=>document.getElementById('login-screen').classList.remove('hidden'),10);
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('l-pass').value='';
+  document.getElementById('login-error').style.display='none';
+}
+
+// CLOCK
+function startClock(){
+  const el=document.getElementById('clock');
+  function tick(){el.textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});}
+  tick(); setInterval(tick,1000);
+}
+
+// VIEWS
+function showView(v){
+  currentView=v;
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  if(event&&event.currentTarget)event.currentTarget.classList.add('active');
+  if(v==='leads'){document.getElementById('filter-status').value='';}
+  refresh();
+}
+function filterSidebar(status){
+  showView('leads');
+  document.getElementById('filter-status').value=status;
+  renderLeads();
+}
+function refresh(){
+  updateStats(); updateSidebar();
+  if(currentView==='dashboard') renderDash();
+  if(currentView==='leads') renderLeads();
+  if(currentView==='pipeline') renderPipeline();
+}
+function countBy(s){return leads.filter(l=>l.status===s).length;}
+function updateStats(){
+  document.getElementById('s-new').textContent=countBy('new');
+  document.getElementById('s-contacted').textContent=countBy('contacted');
+  document.getElementById('s-converted').textContent=countBy('converted');
+  document.getElementById('s-total').textContent=leads.length;
+}
+function updateSidebar(){
+  document.getElementById('sb-new').textContent=countBy('new');
+  document.getElementById('sb-contacted').textContent=countBy('contacted');
+  document.getElementById('sb-converted').textContent=countBy('converted');
+  document.getElementById('sb-lost').textContent=countBy('lost');
+  document.getElementById('sb-total').textContent=leads.length;
+}
+function badge(status){
+  const map={new:'badge-new',contacted:'badge-contacted',converted:'badge-converted',lost:'badge-lost'};
+  const label={new:'New',contacted:'Contacted',converted:'Converted',lost:'Lost'};
+  return `<span class="status-badge ${map[status]}"><span class="status-dot"></span>${label[status]}</span>`;
+}
+
+// DASHBOARD
+function renderDash(){
+  const tbody=document.getElementById('dash-tbody');
+  const recent=[...leads].sort((a,b)=>b.added.localeCompare(a.added)).slice(0,8);
+  if(!recent.length){
+    tbody.innerHTML=`<tr><td colspan="5"><div class="empty-state"><div class="empty-state-icon">∅</div><h3>No records yet</h3><p>Add your first lead to get started</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=recent.map(l=>`
+    <tr>
+      <td><div class="lead-name">${esc(l.name)}</div><div class="lead-email">${esc(l.email)}</div></td>
+      <td><span class="source-tag">${esc(l.source)}</span></td>
+      <td>${badge(l.status)}</td>
+      <td style="color:var(--muted);font-size:0.7rem;font-family:var(--mono)">${l.added}</td>
+      <td><div class="actions-cell">
+        <button class="icon-btn" onclick="openEditModal('${l.id}')" title="Edit lead">
+          <svg><use href="#ic-edit"/></svg>
+        </button>
+        <button class="icon-btn del" onclick="deleteLead('${l.id}')" title="Delete lead">
+          <svg><use href="#ic-trash"/></svg>
+        </button>
+      </div></td>
+    </tr>
+  `).join('');
+}
+
+// LEADS TABLE
+function renderLeads(){
+  const q=(document.getElementById('search-input').value||'').toLowerCase();
+  const fs=document.getElementById('filter-status').value;
+  const fso=document.getElementById('filter-source').value;
+  let filtered=leads.filter(l=>{
+    const match=!q||l.name.toLowerCase().includes(q)||l.email.toLowerCase().includes(q)||(l.source||'').toLowerCase().includes(q)||(l.company||'').toLowerCase().includes(q);
+    return match&&(!fs||l.status===fs)&&(!fso||l.source===fso);
+  });
+  const tbody=document.getElementById('leads-tbody');
+  if(!filtered.length){
+    tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state"><div class="empty-state-icon">∅</div><h3>No results found</h3><p>Try adjusting your filters</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=filtered.map(l=>`
+    <tr>
+      <td>
+        <div class="lead-name">${esc(l.name)}</div>
+        <div class="lead-email">${esc(l.email)}</div>
+        ${l.company?`<div style="font-size:0.64rem;color:var(--muted2);margin-top:2px;font-family:var(--mono)">${esc(l.company)}</div>`:''}
+      </td>
+      <td style="font-family:var(--mono);font-size:0.7rem;color:var(--muted)">${esc(l.phone||'—')}</td>
+      <td><span class="source-tag">${esc(l.source)}</span></td>
+      <td>
+        <select class="status-select status-${l.status}" onchange="quickStatus('${l.id}',this.value)">
+          <option value="new" ${l.status==='new'?'selected':''}>● New</option>
+          <option value="contacted" ${l.status==='contacted'?'selected':''}>● Contacted</option>
+          <option value="converted" ${l.status==='converted'?'selected':''}>● Converted</option>
+          <option value="lost" ${l.status==='lost'?'selected':''}>● Lost</option>
+        </select>
+      </td>
+      <td style="font-size:0.7rem;color:var(--muted);font-family:var(--mono)">${l.notes.length} note${l.notes.length!==1?'s':''}</td>
+      <td style="font-size:0.68rem;color:var(--muted);font-family:var(--mono)">${l.added}</td>
+      <td><div class="actions-cell">
+        <button class="icon-btn" onclick="openEditModal('${l.id}')" title="Edit lead">
+          <svg><use href="#ic-edit"/></svg>
+        </button>
+        <button class="icon-btn del" onclick="deleteLead('${l.id}')" title="Delete lead">
+          <svg><use href="#ic-trash"/></svg>
+        </button>
+      </div></td>
+    </tr>
+  `).join('');
+}
+
+// PIPELINE
+function renderPipeline(){
+  ['new','contacted','converted','lost'].forEach(s=>{
+    const cols=leads.filter(l=>l.status===s);
+    document.getElementById('pc-'+s).textContent=cols.length;
+    const container=document.getElementById('pipe-'+s);
+    if(!cols.length){container.innerHTML=`<div style="text-align:center;padding:1.8rem;color:var(--muted2);font-size:0.68rem;font-family:var(--mono)">No leads</div>`;return;}
+    container.innerHTML=cols.map(l=>`
+      <div class="pipeline-card" onclick="openEditModal('${l.id}')">
+        <div class="pipeline-card-name">${esc(l.name)}</div>
+        <div class="pipeline-card-email">${esc(l.email)}</div>
+        <div><span class="pipeline-card-source">${esc(l.source)}</span></div>
+      </div>
+    `).join('');
+  });
+}
+
+// STATUS
+function quickStatus(id,newStatus){
+  const l=leads.find(x=>x.id===id); if(!l)return;
+  l.status=newStatus; saveLeads(); refresh();
+  showToast('Status updated to '+newStatus,'success');
+}
+
+// MODAL
+function openAddModal(){
+  editingId=null;
+  document.getElementById('modal-title').textContent='Add New Lead';
+  document.getElementById('modal-save-btn').textContent='Save Lead';
+  ['name','email','phone','company','note'].forEach(f=>document.getElementById('f-'+f).value='');
+  document.getElementById('f-source').value='Website';
+  document.getElementById('f-status').value='new';
+  document.getElementById('notes-section').style.display='none';
+  openModal();
+}
+function openEditModal(id){
+  const l=leads.find(x=>x.id===id); if(!l)return;
+  editingId=id;
+  document.getElementById('modal-title').textContent='Edit Lead';
+  document.getElementById('modal-save-btn').textContent='Update Lead';
+  document.getElementById('f-name').value=l.name;
+  document.getElementById('f-email').value=l.email;
+  document.getElementById('f-phone').value=l.phone||'';
+  document.getElementById('f-company').value=l.company||'';
+  document.getElementById('f-source').value=l.source;
+  document.getElementById('f-status').value=l.status;
+  document.getElementById('f-note').value='';
+  document.getElementById('notes-section').style.display='block';
+  renderNotes(l);
+  openModal();
+}
+function renderNotes(l){
+  const list=document.getElementById('notes-list');
+  if(!l.notes.length){list.innerHTML='<div class="no-notes">No notes yet — add one below</div>';return;}
+  list.innerHTML=l.notes.map(n=>`
+    <div class="note-item">
+      <div class="note-text">${esc(n.text)}</div>
+      <div class="note-meta">${n.date}</div>
+    </div>
+  `).join('');
+}
+function addNote(){
+  const txt=document.getElementById('new-note-text').value.trim();
+  if(!txt||!editingId)return;
+  const l=leads.find(x=>x.id===editingId); if(!l)return;
+  l.notes.push({text:txt,date:fmt(new Date())});
+  document.getElementById('new-note-text').value='';
+  saveLeads(); refresh(); renderNotes(l);
+  showToast('Note added','success');
+}
+function saveLead(){
+  const name=document.getElementById('f-name').value.trim();
+  const email=document.getElementById('f-email').value.trim();
+  if(!name||!email){showToast('Name and email are required','error');return;}
+  const note=document.getElementById('f-note').value.trim();
+  if(editingId){
+    const l=leads.find(x=>x.id===editingId);
+    l.name=name;l.email=email;
+    l.phone=document.getElementById('f-phone').value.trim();
+    l.company=document.getElementById('f-company').value.trim();
+    l.source=document.getElementById('f-source').value;
+    l.status=document.getElementById('f-status').value;
+    if(note)l.notes.push({text:note,date:fmt(new Date())});
+    showToast('Lead updated successfully','success');
+  } else {
+    leads.unshift({
+      id:uid(),name,email,
+      phone:document.getElementById('f-phone').value.trim(),
+      company:document.getElementById('f-company').value.trim(),
+      source:document.getElementById('f-source').value,
+      status:document.getElementById('f-status').value,
+      notes:note?[{text:note,date:fmt(new Date())}]:[],
+      added:fmt(new Date())
+    });
+    showToast('New lead added','success');
+  }
+  saveLeads(); closeModal(); refresh();
+}
+function deleteLead(id){
+  if(!confirm('Delete this lead permanently?'))return;
+  leads=leads.filter(l=>l.id!==id);
+  saveLeads(); refresh();
+  showToast('Lead deleted','error');
+}
+function openModal(){document.getElementById('lead-modal').classList.add('open');}
+function closeModal(){document.getElementById('lead-modal').classList.remove('open');editingId=null;}
+document.getElementById('lead-modal').addEventListener('click',e=>{if(e.target===document.getElementById('lead-modal'))closeModal();});
+
+// TOAST
+let toastTimer;
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast show'+(type?' '+type:'');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</body>
+</html>
